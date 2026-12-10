@@ -3,7 +3,8 @@ const bcrypt = require('bcrypt');
 const { 
   db, 
   createUserTable, 
-  createPostTable } = require('./db.js');
+  createPostTable,
+  createLikeTable } = require('./db.js');
 const dotenv = require('dotenv');
 dotenv.config();
 
@@ -32,6 +33,8 @@ async function insertSampleData() {
     (4, 'HIIT for beginners', 'Short circuit, bring water', 'Smart Gym Dokki', DATE_ADD(NOW(), INTERVAL 7 DAY), 1),
     (2, 'Deadlift technique', 'Working on form with light weight', 'Golds Gym Maadi', DATE_ADD(NOW(), INTERVAL 9 DAY), 2)`);
 
+    await db.query('INSERT INTO POST_LIKES (USER_ID, POST_ID) VALUES (3, 1), (4, 1), (2, 2), (3, 4)');
+
   console.log('Sample data inserted.');
 }
 
@@ -42,6 +45,9 @@ async function startServer() {
     
     await db.query(createPostTable);
     console.log('Posts table created or already exists.');
+
+    await db.query(createLikeTable);
+    console.log('Post likes table created or already exists.');
 
     await insertSampleData();
 

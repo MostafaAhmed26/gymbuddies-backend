@@ -5,9 +5,11 @@ const { checkPost } = require('../middlewares/validatePost');
 const retrieveAllPosts = async (req, res) => {
     try {
         const query = `SELECT p.ID, p.USER_ID, u.USERNAME, p.TITLE, p.DESCRIPTION, p.GYM_NAME,
-            p.SESSION_DATE, p.SPOTS
+            p.SESSION_DATE, p.SPOTS, COUNT(l.ID) AS LIKE_COUNT
             FROM POSTS AS p
             INNER JOIN USERS AS u ON p.USER_ID = u.ID
+            LEFT JOIN POST_LIKES AS l ON p.ID = l.POST_ID
+            GROUP BY p.ID, u.USERNAME
             ORDER BY p.SESSION_DATE`;
         const [posts] = await db.query(query);
 
@@ -236,6 +238,27 @@ const deletePost = async (req, res) => {
     }
 };
 
+const getMyPostReport = async (req, res) => {
+    try {
+        const query = `SELECT p.ID, p.TITLE, p.SESSION_DATE, COUNT(l.ID) AS LIKE_COUNT
+            FROM POSTS AS p
+            LEFT JOIN POST_LIKES AS l ON p.ID = l.POST_ID
+            WHERE p.USER_ID = ?
+            GROUP BY p.ID`;
+        const [rows] = await db.query(query, [req.user.id]);
+
+        return res.status(200).json({
+            status: "success",
+            results: rows.length,
+            data: rows
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Database error"
+        });
+    }
+};
+
 module.exports = {
     createPost,
     retrieveAllPosts,
@@ -243,5 +266,6 @@ module.exports = {
     getLastViewedPost,
     clearLastViewedPost,
     updatePost,
-    deletePost
+    deletePost,
+    getMyPostReport
 };
