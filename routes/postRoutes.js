@@ -8,11 +8,15 @@ const {
     updatePost,
     deletePost
 } = require('../controllers/postController');
+const { likePost, unlikePost, getPostLikes } = require('../controllers/likeController');
 
 const { verifyToken } = require('../middlewares/authMiddlewares');
 const { validatePost } = require('../middlewares/validatePost');
 
 const postRouter = express.Router();
+
+postRouter.get('/last-viewed', verifyToken, getLastViewedPost);
+postRouter.delete('/last-viewed', verifyToken, clearLastViewedPost);
 
 postRouter.post('/', verifyToken, validatePost, createPost);
 postRouter.get('/', verifyToken, retrieveAllPosts);
@@ -20,7 +24,8 @@ postRouter.get('/:id', verifyToken, retrievePostById);
 postRouter.put('/:id', verifyToken, updatePost);
 postRouter.delete('/:id', verifyToken, deletePost);
 
-postRouter.get('/last-viewed', verifyToken, getLastViewedPost);
-postRouter.delete('/last-viewed', verifyToken, clearLastViewedPost);
+postRouter.post('/:id/likes', verifyToken, likePost);
+postRouter.delete('/:id/likes', verifyToken, unlikePost);
+postRouter.get('/:id/likes', verifyToken, getPostLikes);
 
 module.exports = postRouter;
