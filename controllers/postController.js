@@ -46,7 +46,94 @@ const createPost = async (req, res) => {
     }
 };
 
+const retrievePostById = async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({
+            message: "Invalid post ID"
+        });
+    }
+
+    try {
+        const query = `SELECT p.ID, p.USER_ID, u.USERNAME, p.TITLE, p.DESCRIPTION, p.GYM_NAME,
+            p.SESSION_DATE, p.SPOTS
+            FROM POSTS AS p
+            INNER JOIN USERS AS u ON p.USER_ID = u.ID
+            WHERE p.ID = ?`;
+        const [posts] = await db.query(query, [id]);
+
+        if (posts.length === 0) {
+            return res.status(404).json({
+                message: "Post not found"
+            });
+        }
+
+        // remember last viewed post
+        res.cookie('lastViewedPost', String(id), {
+            maxAge: 24 * 60 * 60 * 1000, 
+            httpOnly: true,
+            secure: false, 
+            sameSite: 'lax'
+        });
+
+        return res.status(200).json({
+            data: posts[0]
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Database error"
+        });
+    }
+};
+
+const getLastViewedPost = async (req, res) => {
+    const id = Number(req.cookies.lastViewedPost);
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({
+            message: "No valid last viewed post"
+        });
+    }
+
+    try {
+        const query = "SELECT * FROM POSTS WHERE ID = ?";
+        const [posts] = await db.query(query, [id]);
+
+        if (posts.length === 0) {
+            return res.status(404).json({
+                message: "Post not found"
+            });
+        }
+
+        return res.status(200).json({
+            data: posts[0]
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Database error"
+        });
+    }
+};
+
+const clearLastViewedPost = (req, res) => {
+    res.clearCookie('lastViewedPost', {
+        httpOnly: true,
+        secure: false, 
+        sameSite: 'lax'
+    });
+
+    return res.status(200).json({
+        message: "Last viewed post cleared"
+    });
+};
+
 module.exports = {
     createPost,
-    retrieveAllPosts
+    retrieveAllPosts,
+    retrievePostById,
+    getLastViewedPost,
+    clearLastViewedPost
 };
