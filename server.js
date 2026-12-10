@@ -5,7 +5,8 @@ const {
   createUserTable, 
   createPostTable,
   createLikeTable,
-  createCommentTable } = require('./db.js');
+  createCommentTable,
+  createJoinRequestTable } = require('./db.js');
 const dotenv = require('dotenv');
 dotenv.config();
 
@@ -39,6 +40,9 @@ async function insertSampleData() {
     await db.query(`INSERT INTO COMMENTS (USER_ID, POST_ID, BODY) VALUES
     (3, 1, 'Count me in for the squats!'), (4, 1, 'What time exactly?'), (2, 2, 'Too early for me')`);
 
+    await db.query(`INSERT INTO JOIN_REQUESTS (USER_ID, POST_ID, STATUS) VALUES
+    (3, 1, 'accepted'), (4, 1, 'pending'), (2, 2, 'pending')`);
+
   console.log('Sample data inserted.');
 }
 
@@ -55,6 +59,9 @@ async function startServer() {
 
     await db.query(createCommentTable);
     console.log('Comments table created or already exists.');
+
+    await db.query(createJoinRequestTable);
+    console.log('Join requests table created or already exists.');
 
     await insertSampleData();
 

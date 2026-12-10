@@ -7,6 +7,7 @@ const userRouter = require('./routes/userRoutes');
 const authRouter = require('./routes/authRoutes');
 const postRouter = require('./routes/postRoutes');
 const commentRouter = require('./routes/commentRoutes');
+const joinRequestRouter = require('./routes/joinRequestRoutes');
 
 const app = express(); 
 
@@ -30,6 +31,7 @@ app.use('/users', userRouter);
 app.use('/auth', authRouter);
 app.use('/posts', postRouter);
 app.use('/comments', commentRouter);
+app.use('/join-requests', joinRequestRouter);
 
 module.exports = {
   app,

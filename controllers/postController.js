@@ -179,6 +179,15 @@ const updatePost = async (req, res) => {
             });
         }
 
+        const [accepted] = await db.query(
+            "SELECT COUNT(*) AS TOTAL FROM JOIN_REQUESTS WHERE POST_ID = ? AND STATUS = 'accepted'", [id]);
+
+        if (updatedPost.spots < accepted[0].TOTAL) {
+            return res.status(400).json({
+                message: "Spots cannot be less than the people already accepted"
+            });
+        }
+
         const query = `UPDATE POSTS
             SET TITLE = ?, DESCRIPTION = ?, GYM_NAME = ?, SESSION_DATE = ?, SPOTS = ?
             WHERE ID = ?`;

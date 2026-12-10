@@ -11,6 +11,7 @@ const {
 } = require('../controllers/postController');
 const { likePost, unlikePost, getPostLikes } = require('../controllers/likeController');
 const { getPostComments, addComment } = require('../controllers/commentController');
+const { requestToJoin, getJoinRequests } = require('../controllers/joinRequestController');
 
 const { verifyToken } = require('../middlewares/authMiddlewares');
 const { validatePost } = require('../middlewares/validatePost');
@@ -32,5 +33,8 @@ postRouter.delete('/:id/likes', verifyToken, unlikePost);
 postRouter.get('/:id/likes', verifyToken, getPostLikes);
 postRouter.get('/:id/comments', verifyToken, getPostComments);
 postRouter.post('/:id/comments', verifyToken, addComment);
+
+postRouter.post('/:id/join-requests', verifyToken, requestToJoin);
+postRouter.get('/:id/join-requests', verifyToken, getJoinRequests);
 
 module.exports = postRouter;
