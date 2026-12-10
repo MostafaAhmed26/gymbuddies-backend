@@ -10,6 +10,7 @@ const {
     getMyPostReport
 } = require('../controllers/postController');
 const { likePost, unlikePost, getPostLikes } = require('../controllers/likeController');
+const { getPostComments, addComment } = require('../controllers/commentController');
 
 const { verifyToken } = require('../middlewares/authMiddlewares');
 const { validatePost } = require('../middlewares/validatePost');
@@ -29,5 +30,7 @@ postRouter.delete('/:id', verifyToken, deletePost);
 postRouter.post('/:id/likes', verifyToken, likePost);
 postRouter.delete('/:id/likes', verifyToken, unlikePost);
 postRouter.get('/:id/likes', verifyToken, getPostLikes);
+postRouter.get('/:id/comments', verifyToken, getPostComments);
+postRouter.post('/:id/comments', verifyToken, addComment);
 
 module.exports = postRouter;
