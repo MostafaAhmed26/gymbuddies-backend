@@ -44,9 +44,21 @@ const createLikeTable = `CREATE TABLE IF NOT EXISTS POST_LIKES (
         UNIQUE (USER_ID, POST_ID)
 )`;
 
+// comments
+const createCommentTable = `CREATE TABLE IF NOT EXISTS COMMENTS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NOT NULL,
+        POST_ID INT NOT NULL,
+        BODY VARCHAR(300) NOT NULL,
+        CREATED_AT TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE,
+        FOREIGN KEY (POST_ID) REFERENCES POSTS(ID) ON DELETE CASCADE
+)`;
+
 module.exports = {
     db,
     createUserTable,
     createPostTable,
-    createLikeTable
+    createLikeTable,
+    createCommentTable
 }
