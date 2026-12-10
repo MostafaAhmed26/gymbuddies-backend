@@ -4,7 +4,8 @@ const {
   db, 
   createUserTable, 
   createPostTable,
-  createLikeTable } = require('./db.js');
+  createLikeTable,
+  createCommentTable } = require('./db.js');
 const dotenv = require('dotenv');
 dotenv.config();
 
@@ -35,6 +36,9 @@ async function insertSampleData() {
 
     await db.query('INSERT INTO POST_LIKES (USER_ID, POST_ID) VALUES (3, 1), (4, 1), (2, 2), (3, 4)');
 
+    await db.query(`INSERT INTO COMMENTS (USER_ID, POST_ID, BODY) VALUES
+    (3, 1, 'Count me in for the squats!'), (4, 1, 'What time exactly?'), (2, 2, 'Too early for me')`);
+
   console.log('Sample data inserted.');
 }
 
@@ -48,6 +52,9 @@ async function startServer() {
 
     await db.query(createLikeTable);
     console.log('Post likes table created or already exists.');
+
+    await db.query(createCommentTable);
+    console.log('Comments table created or already exists.');
 
     await insertSampleData();
 
