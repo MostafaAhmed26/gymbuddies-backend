@@ -1,22 +1,49 @@
 const { app } = require('./index.js');
+const bcrypt = require('bcrypt');
 const { 
   db, 
   createUserTable, 
-  createTripTable, 
-  createReviewTable } = require('./db.js');
+  createPostTable } = require('./db.js');
 const dotenv = require('dotenv');
 dotenv.config();
+
+// Sample data
+async function insertSampleData() {
+  const [rows] = await db.query('SELECT COUNT(*) AS TOTAL FROM USERS');
+  if (rows[0].TOTAL > 0) {
+    return;
+  }
+
+  const adminPassword = await bcrypt.hash('Admin#2026', 12);
+  const userPassword = await bcrypt.hash('User#2026', 12);
+
+  // 1 admin and 3 users
+  await db.query(`INSERT INTO USERS (USERNAME, EMAIL, PASSWORD, ROLE) VALUES
+    (?, ?, ?, 'admin'), (?, ?, ?, 'user'), (?, ?, ?, 'user'), (?, ?, ?, 'user')`,
+    ['admin', 'admin@gymbuddies.test', adminPassword,
+     'sara_lifts', 'sara@gymbuddies.test', userPassword,
+     'omar_runs', 'omar@gymbuddies.test', userPassword,
+     'mona_fit', 'mona@gymbuddies.test', userPassword]);
+
+  // 4 sessions
+  await db.query(`INSERT INTO POSTS (USER_ID, TITLE, DESCRIPTION, GYM_NAME, SESSION_DATE, SPOTS) VALUES
+    (2, 'Leg day at Golds', 'Squats and lunges, all levels welcome', 'Golds Gym Maadi', DATE_ADD(NOW(), INTERVAL 3 DAY), 3),
+    (3, 'Sunrise 10K run', 'Easy pace run along the Nile', 'Zamalek Club', DATE_ADD(NOW(), INTERVAL 5 DAY), 2),
+    (4, 'HIIT for beginners', 'Short circuit, bring water', 'Smart Gym Dokki', DATE_ADD(NOW(), INTERVAL 7 DAY), 1),
+    (2, 'Deadlift technique', 'Working on form with light weight', 'Golds Gym Maadi', DATE_ADD(NOW(), INTERVAL 9 DAY), 2)`);
+
+  console.log('Sample data inserted.');
+}
 
 async function startServer() {
   try {
     await db.query(createUserTable);
     console.log('Users table created or already exists.');
     
-    await db.query(createTripTable);
-    console.log('Trips table created or already exists.');
+    await db.query(createPostTable);
+    console.log('Posts table created or already exists.');
 
-    await db.query(createReviewTable);
-    console.log('Reviews table created or already exists.');
+    await insertSampleData();
 
     app.listen(process.env.PORT, process.env.HOSTNAME, () => {
       console.log(`Server is running at http://${process.env.HOSTNAME}:${process.env.PORT}`);
