@@ -1,5 +1,27 @@
 const { db } = require('../db');
 
+// every post has a host
+const retrieveAllPosts = async (req, res) => {
+    try {
+        const query = `SELECT p.ID, p.USER_ID, u.USERNAME, p.TITLE, p.DESCRIPTION, p.GYM_NAME,
+            p.SESSION_DATE, p.SPOTS
+            FROM POSTS AS p
+            INNER JOIN USERS AS u ON p.USER_ID = u.ID
+            ORDER BY p.SESSION_DATE`;
+        const [posts] = await db.query(query);
+
+        return res.status(200).json({
+            status: "success",
+            results: posts.length,
+            data: posts
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Database error',
+        });
+    }
+};
+
 // user creates a post
 const createPost = async (req, res) => {
     const { title, description, gymName, sessionDate, spots } = req.body;
@@ -25,5 +47,6 @@ const createPost = async (req, res) => {
 };
 
 module.exports = {
-    createPost
+    createPost,
+    retrieveAllPosts
 };
