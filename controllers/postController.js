@@ -198,11 +198,50 @@ const updatePost = async (req, res) => {
     }
 };
 
+// delete
+const deletePost = async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({
+            message: "Invalid post ID"
+        });
+    }
+
+    try {
+        const [posts] = await db.query("SELECT ID, USER_ID FROM POSTS WHERE ID = ?", [id]);
+
+        if (posts.length === 0) {
+            return res.status(404).json({
+                message: "Post not found"
+            });
+        }
+
+        if (posts[0].USER_ID !== req.user.id && req.user.role !== 'admin') {
+            return res.status(403).json({
+                message: "You can only delete your own posts"
+            });
+        }
+
+        // deletes the post's likes and comments
+        await db.query("DELETE FROM POSTS WHERE ID = ?", [id]);
+
+        return res.status(200).json({
+            message: "Post deleted successfully"
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Database error"
+        });
+    }
+};
+
 module.exports = {
     createPost,
     retrieveAllPosts,
     retrievePostById,
     getLastViewedPost,
     clearLastViewedPost,
-    updatePost
+    updatePost,
+    deletePost
 };
