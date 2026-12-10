@@ -55,10 +55,21 @@ const createCommentTable = `CREATE TABLE IF NOT EXISTS COMMENTS (
         FOREIGN KEY (POST_ID) REFERENCES POSTS(ID) ON DELETE CASCADE
 )`;
 
+const createJoinRequestTable = `CREATE TABLE IF NOT EXISTS JOIN_REQUESTS (
+        ID INT AUTO_INCREMENT PRIMARY KEY,
+        USER_ID INT NOT NULL,
+        POST_ID INT NOT NULL,
+        STATUS ENUM('pending', 'accepted', 'declined') NOT NULL DEFAULT 'pending',
+        FOREIGN KEY (USER_ID) REFERENCES USERS(ID) ON DELETE CASCADE,
+        FOREIGN KEY (POST_ID) REFERENCES POSTS(ID) ON DELETE CASCADE,
+        UNIQUE (USER_ID, POST_ID)
+)`;
+
 module.exports = {
     db,
     createUserTable,
     createPostTable,
     createLikeTable,
-    createCommentTable
+    createCommentTable,
+    createJoinRequestTable
 }
