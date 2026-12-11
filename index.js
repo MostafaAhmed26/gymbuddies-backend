@@ -3,8 +3,6 @@ const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const cors = require('cors');
 
-const securityLogger = require('./middlewares/securityLogger');
-
 const userRouter = require('./routes/userRoutes');
 const authRouter = require('./routes/authRoutes');
 const postRouter = require('./routes/postRoutes');
@@ -30,7 +28,7 @@ app.use(cors({
 
 app.use(cookieParser());
 app.use(limiter); 
-app.use(securityLogger);
+
 app.use('/users', userRouter);
 app.use('/auth', authRouter);
 app.use('/posts', postRouter);

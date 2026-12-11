@@ -35,9 +35,9 @@ const requestToJoin = async (req, res) => {
 
         // Check if there's a free spot
         const [accepted] = await db.query(
-            "SELECT COUNT(*) AS TOTAL FROM JOIN_REQUESTS WHERE POST_ID = ? AND STATUS = 'accepted'", [postId]);
+            "SELECT ID FROM JOIN_REQUESTS WHERE POST_ID = ? AND STATUS = 'accepted'", [postId]);
 
-        if (accepted[0].TOTAL >= post.SPOTS) {
+        if (accepted.length >= post.SPOTS) {
             return res.status(409).json({
                 message: "This session is full"
             });
@@ -156,9 +156,9 @@ const respondToRequest = async (req, res) => {
 
         if (status === 'accepted') {
             const [accepted] = await db.query(
-                "SELECT COUNT(*) AS TOTAL FROM JOIN_REQUESTS WHERE POST_ID = ? AND STATUS = 'accepted'", [request.POST_ID]);
+                "SELECT ID FROM JOIN_REQUESTS WHERE POST_ID = ? AND STATUS = 'accepted'", [request.POST_ID]);
 
-            if (accepted[0].TOTAL >= request.SPOTS) {
+            if (accepted.length >= request.SPOTS) {
                 return res.status(409).json({
                     message: "This session is full"
                 });
