@@ -12,8 +12,8 @@ dotenv.config();
 
 // Sample data
 async function insertSampleData() {
-  const [rows] = await db.query('SELECT COUNT(*) AS TOTAL FROM USERS');
-  if (rows[0].TOTAL > 0) {
+  const [rows] = await db.query('SELECT ID FROM USERS LIMIT 1');
+  if (rows.length > 0) {
     return;
   }
 

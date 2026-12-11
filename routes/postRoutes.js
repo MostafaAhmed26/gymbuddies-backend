@@ -6,8 +6,7 @@ const {
     getLastViewedPost,
     clearLastViewedPost,
     updatePost,
-    deletePost,
-    getMyPostReport
+    deletePost
 } = require('../controllers/postController');
 const { likePost, unlikePost, getPostLikes } = require('../controllers/likeController');
 const { getPostComments, addComment } = require('../controllers/commentController');
@@ -20,7 +19,6 @@ const postRouter = express.Router();
 
 postRouter.get('/last-viewed', verifyToken, getLastViewedPost);
 postRouter.delete('/last-viewed', verifyToken, clearLastViewedPost);
-postRouter.get('/my-report', verifyToken, getMyPostReport);
 
 postRouter.post('/', verifyToken, validatePost, createPost);
 postRouter.get('/', verifyToken, retrieveAllPosts);
