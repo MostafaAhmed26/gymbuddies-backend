@@ -183,6 +183,27 @@ const logoutUser = (req, res) => {
     });
 }
 
+const getMe = async (req, res) => {
+    try {
+        const query = "SELECT ID, USERNAME, EMAIL, ROLE FROM USERS WHERE ID = ?";
+        const [users] = await db.query(query, [req.user.id]);
+
+        if (users.length === 0) {
+            return res.status(404).json({
+                message: "User not found"
+            });
+        }
+
+        return res.status(200).json({
+            user: users[0]
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Database error"
+        });
+    }
+};
+
 module.exports = {
     registerUser,
     loginUser,
