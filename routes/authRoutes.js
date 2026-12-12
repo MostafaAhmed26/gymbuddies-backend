@@ -5,6 +5,7 @@ const {
     logoutUser,
     getMe
 } = require('../controllers/authController');
+const { verifyToken } = require('../middlewares/authMiddlewares');
 
 const authRouter = express.Router();
 
